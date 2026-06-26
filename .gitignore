@@ -1,0 +1,17 @@
+# Maven
+target/
+*.class
+
+# Test Output & Reports
+test-output/
+logs/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.eclipse
+
+# OS files
+.DS_Store
+Thumbs.db
