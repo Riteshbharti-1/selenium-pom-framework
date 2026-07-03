@@ -1,18 +1,13 @@
 package com.automation.pages;
 
+import com.automation.utils.WaitUtil;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.Select;
 
 import java.util.List;
 
-/**
- * ProductsPage - Page Object for the Products/Inventory page after login.
- * URL: https://www.saucedemo.com/inventory.html
- */
 public class ProductsPage extends BasePage {
-
-    // ===================== Web Elements (Page Factory) =====================
 
     @FindBy(css = ".title")
     private WebElement pageTitle;
@@ -35,7 +30,7 @@ public class ProductsPage extends BasePage {
     @FindBy(css = ".shopping_cart_link")
     private WebElement cartIcon;
 
-    @FindBy(css = "[data-test='product_sort_container']")
+    @FindBy(css = "select.product_sort_container")
     private WebElement sortDropdown;
 
     @FindBy(id = "react-burger-menu-btn")
@@ -43,8 +38,6 @@ public class ProductsPage extends BasePage {
 
     @FindBy(id = "logout_sidebar_link")
     private WebElement logoutLink;
-
-    // ===================== Page Actions =====================
 
     public boolean isProductsPageDisplayed() {
         return isDisplayed(pageTitle) && getPageTitle().equalsIgnoreCase("Products");
@@ -71,10 +64,11 @@ public class ProductsPage extends BasePage {
     }
 
     public String getCartBadgeCount() {
-        if (isDisplayed(cartBadge)) {
+        try {
             return getText(cartBadge);
+        } catch (Exception e) {
+            return "0";
         }
-        return "0";
     }
 
     public CartPage goToCart() {
@@ -96,10 +90,10 @@ public class ProductsPage extends BasePage {
         return "";
     }
 
-    public LoginPage logout() {
+    public void logout() {
         logger.info("Logging out.");
         click(hamburgerMenu);
+        WaitUtil.waitForSeconds(1);
         click(logoutLink);
-        return new LoginPage();
     }
 }

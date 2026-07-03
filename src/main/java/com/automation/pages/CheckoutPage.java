@@ -1,92 +1,90 @@
 package com.automation.pages;
 
+import com.automation.utils.WaitUtil;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
-/**
- * CheckoutPage - Page Object for Checkout Step One (customer info) and Step Two (summary).
- * URL: https://www.saucedemo.com/checkout-step-one.html
- */
+import java.time.Duration;
+
 public class CheckoutPage extends BasePage {
 
-    // ===================== Web Elements (Page Factory) =====================
-
-    @FindBy(id = "first-name")
-    private WebElement firstNameField;
-
-    @FindBy(id = "last-name")
-    private WebElement lastNameField;
-
-    @FindBy(id = "postal-code")
-    private WebElement postalCodeField;
-
-    @FindBy(id = "continue")
-    private WebElement continueButton;
-
-    @FindBy(id = "finish")
-    private WebElement finishButton;
-
-    @FindBy(css = ".complete-header")
-    private WebElement orderConfirmationHeader;
-
-    @FindBy(css = "[data-test='error']")
-    private WebElement errorMessage;
-
-    @FindBy(css = ".summary_total_label")
-    private WebElement totalAmount;
-
-    // ===================== Page Actions =====================
-
-    public void enterFirstName(String firstName) {
-        logger.info("Entering first name: " + firstName);
-        type(firstNameField, firstName);
-    }
-
-    public void enterLastName(String lastName) {
-        logger.info("Entering last name: " + lastName);
-        type(lastNameField, lastName);
-    }
-
-    public void enterPostalCode(String postalCode) {
-        logger.info("Entering postal code: " + postalCode);
-        type(postalCodeField, postalCode);
+    private void jsClick(WebElement element) {
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
     }
 
     public void fillCheckoutInformation(String firstName, String lastName, String postalCode) {
-        enterFirstName(firstName);
-        enterLastName(lastName);
-        enterPostalCode(postalCode);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+        WebElement fnField = wait.until(
+            ExpectedConditions.presenceOfElementLocated(By.id("first-name"))
+        );
+        fnField.clear();
+        fnField.sendKeys(firstName);
+
+        WebElement lnField = driver.findElement(By.id("last-name"));
+        lnField.clear();
+        lnField.sendKeys(lastName);
+
+        WebElement pcField = driver.findElement(By.id("postal-code"));
+        pcField.clear();
+        pcField.sendKeys(postalCode);
+
+        logger.info("Filled: '" + firstName + "' '" + lastName + "' '" + postalCode + "'");
     }
 
-    public CheckoutPage clickContinue() {
-        logger.info("Clicking Continue button.");
-        click(continueButton);
-        return this;
+    public void clickContinue() {
+        logger.info("Clicking Continue via JS.");
+        WebElement btn = driver.findElement(By.id("continue"));
+        jsClick(btn);
+        WaitUtil.waitForSeconds(1);
     }
 
-    public CheckoutPage clickFinish() {
-        logger.info("Clicking Finish button.");
-        click(finishButton);
-        return this;
-    }
+    public void clickFinish() {
+    logger.info("Clicking Finish via JS.");
+    WaitUtil.waitForSeconds(3);
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+    WebElement btn = wait.until(
+        ExpectedConditions.presenceOfElementLocated(By.id("finish"))
+    );
+    jsClick(btn);
+    WaitUtil.waitForSeconds(2);
+}
 
     public boolean isOrderConfirmed() {
-        return isDisplayed(orderConfirmationHeader);
-    }
-
-    public String getOrderConfirmationText() {
-        return getText(orderConfirmationHeader);
+        try {
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+            WebElement header = wait.until(
+                ExpectedConditions.presenceOfElementLocated(By.cssSelector(".complete-header"))
+            );
+            String text = header.getText();
+            logger.info("Confirmation text: " + text);
+            return text.toLowerCase().contains("thank you");
+        } catch (Exception e) {
+            logger.error("Confirmation not found: " + e.getMessage());
+            return false;
+        }
     }
 
     public boolean isErrorDisplayed() {
-        return isDisplayed(errorMessage);
+        try {
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.cssSelector("[data-test='error']")
+            ));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public String getErrorText() {
-        return getText(errorMessage);
-    }
-
-    public String getTotalAmount() {
-        return getText(totalAmount);
+        try {
+            return driver.findElement(By.cssSelector("[data-test='error']")).getText();
+        } catch (Exception e) {
+            return "";
+        }
     }
 }
